@@ -1,0 +1,33 @@
+# Byte-compiled / temporary files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Logs
+*.log
+
+# Virtual environments
+venv/
+.venv/
+env/
+.env/
+
+# IDE / editor settings
+.vscode/
+.idea/
+
+# Streamlit cache
+.streamlit/
+
+# OS files
+Thumbs.db
+.DS_Store
+
+# Datasets / large weights
+*.pth
+*.pt
+*.onnx
+
+# Notebook checkpoints
+.ipynb_checkpoints/
+

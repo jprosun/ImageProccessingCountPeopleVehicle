@@ -1,0 +1,20 @@
+Cách chọn và chỉnh thông số
+Bước 1 – Tiền xử lý (preprocess):
+use_clahe = true, clahe_clip_limit = 2.5, clahe_grid_size = 8: CLAHE giúp cân bằng cường độ giữa vùng tối (làn gần camera) và vùng sáng (xa). Clip limit vừa phải tránh bùng nhiễu.
+blur_method = gaussian, blur_ksize = 3: Gaussian nhẹ để giảm nhiễu hạt nhưng giữ nét các xe nhỏ. Bilateral/NLM không cần vì ảnh ít nhiễu.
+Tham số bilateral vẫn để giá trị hợp lệ nếu sau này muốn thử, nhưng thực tế sẽ chỉ kích hoạt khi đổi sang phương pháp tương ứng.
+Bước 2 – Phân ngưỡng (segmentation):
+primary_method = adaptive_mean, adaptive_block_size = 25, adaptive_c = 4: block size trung bình cho phép bắt cả xe ở xa lẫn gần; C hơi thấp để foreground không bị mất trong vùng tối.
+combine_with_otsu = true, combine_strategy = "or": OR giúp giữ lại đối tượng nhỏ hoặc vùng sáng quá mức (đèn xe, phản quang) – phù hợp khi mật độ xe thưa.
+morph_kernel = 3, open_iterations = 1, close_iterations = 1: kernel nhỏ để không dính các xe chạy theo hàng; mỗi phép chỉ lặp 1 lần vì không cần nối mảng lớn.
+Bước 3 – Lọc contour:
+max_area = 8500: giới hạn để loại tiền cảnh cụm hoa cũng như thảm cỏ; vẫn đủ lớn để giữ xe hơi.
+min_aspect_ratio = 0.3, max_aspect_ratio = 2.4: cho phép dáng xe máy và ô tô nhưng bỏ các vùng dài mỏng (viền đường, lan can).
+min_fill_ratio = 0.15, max_fill_ratio = 0.85: loại vùng thưa (hoa) và vùng quá kín (mảng nền).
+Bước 4 – Contour min_area:
+min_area = 750: hạ hơn ảnh trước vì nhiều xe nhỏ ở xa; nếu còn nhiễu, tăng lên 900.
+Khi nào nên điều chỉnh thêm
+Xe nhỏ ở xa bị mất: giảm adaptive_c xuống 3 hoặc chuyển combine_strategy sang "and" nếu bị quá nhiều nhiễu trắng.
+Các vùng hoa vẫn lọt vào: tăng min_fill_ratio lên 0.2 hoặc giảm max_area.
+Xe dính nhau ở gần: tăng morph_kernel lên 5 nhưng giữ open_iterations = 1; có thể đổi sang blur bilateral nếu ánh sáng gắt hơn.
+Áp dụng các bước này trong app: nạp file sunset_evening_config.json, sau đó tinh chỉnh theo tình hình thực tế – các slider đã đổ giá trị tương ứng, bạn chỉ cần điều chỉnh nhẹ để phù hợp từng phiên bản ảnh.

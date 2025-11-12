@@ -1,0 +1,48 @@
+{
+  "min_area": 800,
+  "preprocess": {
+    "use_clahe": true,
+    "clahe_clip_limit": 2.0,
+    "clahe_grid_size": 8,
+    "blur_method": "gaussian",
+    "blur_ksize": 5,
+    "bilateral_d": 9,
+    "bilateral_sigma_color": 75,
+    "bilateral_sigma_space": 75,
+    "nlm_h": 10,
+    "nlm_template_size": 7,
+    "nlm_search_size": 21
+  },
+  "segmentation": {
+    "primary_method": "adaptive_mean",
+    "adaptive_block_size": 21,
+    "adaptive_c": 5,
+    "combine_with_otsu": true,
+    "combine_strategy": "and",
+    "manual_threshold": null,
+    "morph_kernel": 3,
+    "apply_open": true,
+    "open_iterations": 2,
+    "apply_close": true,
+    "close_iterations": 2
+  },
+  "contour": null,
+  "detector": {
+    "enabled": false,
+    "weights_path": "",
+    "backbone_path": "",
+    "device": "cpu",
+    "score_thresh": 0.5,
+    "min_overlap": 0.1
+  },
+  "step_flags": {
+    "gray": false,
+    "clahe": false,
+    "filtered": false,
+    "binary_adaptive": false,
+    "binary_otsu": false,
+    "binary_combined": false,
+    "binary_opened": false,
+    "binary_mask": true
+  }
+}
