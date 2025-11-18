@@ -8,7 +8,7 @@ from typing import Iterable, Sequence
 import numpy as np
 import streamlit as st
 
-from ..contours import ContourFilterOptions
+from ..algorithms.contours import ContourFilterOptions
 from ..pipeline import count_people_from_array
 from ..preprocessing import PreprocessOptions
 from ..segmentation import SegmentationOptions

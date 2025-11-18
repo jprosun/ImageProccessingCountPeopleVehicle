@@ -1,7 +1,7 @@
 {
   "min_area": 800,
   "preprocess": {
-    "use_clahe": true,
+    "use_clahe": false,
     "clahe_clip_limit": 2.0,
     "clahe_grid_size": 8,
     "blur_method": "gaussian",
@@ -17,7 +17,7 @@
     "primary_method": "adaptive_mean",
     "adaptive_block_size": 21,
     "adaptive_c": 5,
-    "combine_with_otsu": true,
+    "combine_with_otsu": false,
     "combine_strategy": "and",
     "manual_threshold": null,
     "morph_kernel": 3,
@@ -26,7 +26,15 @@
     "apply_close": true,
     "close_iterations": 2
   },
-  "contour": null,
+  "contour": {
+    "max_area": null,
+    "min_perimeter": null,
+    "max_perimeter": null,
+    "min_aspect_ratio": null,
+    "max_aspect_ratio": null,
+    "min_fill_ratio": null,
+    "max_fill_ratio": null
+  },
   "detector": {
     "enabled": false,
     "weights_path": "",
@@ -36,12 +44,12 @@
     "min_overlap": 0.1
   },
   "step_flags": {
-    "gray": false,
+    "gray": true,
     "clahe": false,
-    "filtered": false,
-    "binary_adaptive": false,
+    "filtered": true,
+    "binary_adaptive": true,
     "binary_otsu": false,
-    "binary_combined": false,
+    "binary_combined": true,
     "binary_opened": false,
     "binary_mask": true
   }

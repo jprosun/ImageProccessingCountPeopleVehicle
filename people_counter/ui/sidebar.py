@@ -9,7 +9,7 @@ from typing import Optional
 import streamlit as st
 import torch
 
-from ..contours import ContourFilterOptions
+from ..algorithms.contours import ContourFilterOptions
 from ..preprocessing import PreprocessOptions
 from ..segmentation import SegmentationOptions
 from .layout import BLUR_METHOD_CHOICES, blur_method_label
@@ -22,7 +22,7 @@ def load_cached_detector(
     device: str,
 ):
     """Load the Faster R-CNN detector once per session."""
-    from ..detector import load_faster_rcnn  # local import to avoid eager torch usage
+    from ..algorithms.detection import load_faster_rcnn  # local import to avoid eager torch usage
 
     weights = Path(weights_path)
     if not weights.exists():

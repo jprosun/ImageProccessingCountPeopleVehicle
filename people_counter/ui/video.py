@@ -15,7 +15,7 @@ from people_counter.pipeline import (
 )
 from people_counter.preprocessing import PreprocessOptions
 from people_counter.segmentation import SegmentationOptions
-from people_counter.contours import ContourFilterOptions
+from people_counter.algorithms.contours import ContourFilterOptions
 
 
 def _save_upload_to_temp(uploaded_file: BinaryIO, suffix: str) -> Path:

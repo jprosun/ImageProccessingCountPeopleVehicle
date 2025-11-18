@@ -1,0 +1,37 @@
+﻿Manual implementations (khong phu thuoc thu vien san)
+-----------------------------------------------------
+1. people_counter/preprocessing.py
+   - convert_bgr_to_grayscale(): tu tinh cong thuc Gray = 0.114*B + 0.587*G + 0.299*R.
+
+2. people_counter/algorithms/thresholding.py
+   - apply_manual_threshold(): so sanh pixel truc tiep bang numpy.
+   - apply_otsu_threshold(): tu tinh histogram, phuong sai giua hai lop va chon nguong toi uu.
+   - apply_adaptive_threshold(): tu tinh nguong cuc bo (mean/gaussian) cho tung pixel.
+   - combine_thresholds(): ket hop mask bang toan tu logic numpy.
+
+3. people_counter/algorithms/filters.py
+   - apply_gaussian_blur(): tu tao Gaussian kernel va thuc hien convolution thu cong.
+   - apply_median_blur(): tu trich neighborhood va tinh median cho tung pixel.
+
+Cac ham van dung thu vien (giu nguyen de dam bao hieu nang/do chinh xac)
+-----------------------------------------------------------------------
+1. people_counter/algorithms/enhancement.py
+   - apply_clahe(): dung cv2.createCLAHE vi thuat toan phuc tap (chia luoi, clip histogram, noi suy).
+
+2. people_counter/algorithms/filters.py
+   - apply_bilateral_filter(): dung cv2.bilateralFilter (can toi uu hoa nang, kho viet tay).
+   - apply_fastnlmeans_denoising(): dung cv2.fastNlMeansDenoising (thuat toan non-local phuc tap).
+
+3. people_counter/algorithms/morphology.py
+   - create_morphology_kernel(), apply_opening(), apply_closing(), apply_erosion(), apply_dilation():
+     van goi cv2.getStructuringElement/morphologyEx/erode/dilate de dam bao toc do va do on dinh.
+
+4. people_counter/algorithms/contours.py
+   - find_contours(): dung cv2.findContours (thuat toan border-following phuc tap).
+   - filter_contours(): van dua tren cv2.contourArea, cv2.arcLength, cv2.boundingRect cho do chinh xac.
+
+5. people_counter/algorithms/detection.py
+   - Tat ca ham lien quan den Faster R-CNN (load_faster_rcnn, detect_people) van dung torch/torchvision.
+
+6. people_counter/pipeline.py & segmentation.py
+   - Cac buoc morphology/contour/detector van dung cac ham thu vien nhu tren de bao dam chat luong.

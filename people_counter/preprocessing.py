@@ -8,6 +8,40 @@ from typing import Optional
 import cv2
 import numpy as np
 
+from .algorithms.enhancement import apply_clahe
+from .algorithms.filters import apply_filter
+
+
+def convert_bgr_to_grayscale(image: np.ndarray) -> np.ndarray:
+    """
+    Convert BGR image to grayscale manually using ITU-R BT.601 standard weights.
+    
+    Formula: Gray = 0.114*B + 0.587*G + 0.299*R
+    This matches OpenCV's cv2.cvtColor(image, cv2.COLOR_BGR2GRAY) behavior.
+    
+    Args:
+        image: Input BGR image (H, W, 3) with values in range [0, 255]
+    
+    Returns:
+        Grayscale image (H, W) with values in range [0, 255]
+    """
+    if image.ndim != 3 or image.shape[2] != 3:
+        raise ValueError("Input image must be BGR format (H, W, 3)")
+    
+    # Extract B, G, R channels
+    b = image[:, :, 0].astype(np.float32)
+    g = image[:, :, 1].astype(np.float32)
+    r = image[:, :, 2].astype(np.float32)
+    
+    # Apply ITU-R BT.601 standard weights
+    # These weights reflect human eye sensitivity to different colors
+    gray = 0.114 * b + 0.587 * g + 0.299 * r
+    
+    # Clip values to valid range and convert back to uint8
+    gray = np.clip(gray, 0, 255).astype(np.uint8)
+    
+    return gray
+
 
 @dataclass
 class PreprocessOptions:
@@ -37,10 +71,6 @@ class PreprocessResult:
     options: PreprocessOptions
 
 
-def _ensure_odd(value: int) -> int:
-    return value if value % 2 == 1 else value + 1
-
-
 def preprocess_image(
     image: np.ndarray, options: Optional[PreprocessOptions] = None
 ) -> PreprocessResult:
@@ -48,43 +78,29 @@ def preprocess_image(
     if options is None:
         options = PreprocessOptions()
 
-    gray = cv2.cvtColor(image, cv2.COLOR_BGR2GRAY)
+    gray = convert_bgr_to_grayscale(image)
     enhanced = None
     working = gray
 
     if options.use_clahe:
-        clahe = cv2.createCLAHE(
-            clipLimit=max(options.clahe_clip_limit, 0.1),
-            tileGridSize=(max(options.clahe_grid_size, 1), max(options.clahe_grid_size, 1)),
+        enhanced = apply_clahe(
+            gray,
+            clip_limit=options.clahe_clip_limit,
+            grid_size=options.clahe_grid_size,
         )
-        enhanced = clahe.apply(gray)
         working = enhanced
 
-    blur_method = options.blur_method.lower()
-    blurred = working
-
-    if blur_method == "gaussian":
-        ksize = _ensure_odd(max(options.blur_ksize, 1))
-        blurred = cv2.GaussianBlur(working, (ksize, ksize), 0)
-    elif blur_method == "median":
-        ksize = _ensure_odd(max(options.blur_ksize, 1))
-        blurred = cv2.medianBlur(working, ksize)
-    elif blur_method == "bilateral":
-        d = max(options.bilateral_d, 1)
-        sigma_color = max(options.bilateral_sigma_color, 1)
-        sigma_space = max(options.bilateral_sigma_space, 1)
-        blurred = cv2.bilateralFilter(working, d, sigma_color, sigma_space)
-    elif blur_method == "fastnlmeans":
-        h_val = max(options.nlm_h, 1)
-        template = _ensure_odd(max(options.nlm_template_size, 1))
-        search = _ensure_odd(max(options.nlm_search_size, 1))
-        blurred = cv2.fastNlMeansDenoising(working, None, h_val, template, search)
-    elif blur_method == "none":
-        blurred = working
-    else:
-        # fallback to gaussian if invalid option provided
-        ksize = _ensure_odd(max(options.blur_ksize, 1))
-        blurred = cv2.GaussianBlur(working, (ksize, ksize), 0)
+    blurred = apply_filter(
+        working,
+        method=options.blur_method,
+        kernel_size=options.blur_ksize,
+        d=options.bilateral_d,
+        sigma_color=options.bilateral_sigma_color,
+        sigma_space=options.bilateral_sigma_space,
+        h=options.nlm_h,
+        template_window_size=options.nlm_template_size,
+        search_window_size=options.nlm_search_size,
+    )
 
     return PreprocessResult(
         gray=gray,

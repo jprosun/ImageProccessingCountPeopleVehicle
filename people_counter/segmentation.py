@@ -5,9 +5,15 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Optional
 
-import cv2
 import numpy as np
 
+from .algorithms.morphology import apply_closing, apply_opening, create_morphology_kernel
+from .algorithms.thresholding import (
+    apply_adaptive_threshold,
+    apply_manual_threshold,
+    apply_otsu_threshold,
+    combine_thresholds,
+)
 from .preprocessing import PreprocessOptions, PreprocessResult, preprocess_image
 
 
@@ -59,10 +65,6 @@ class SegmentationResult:
         return steps
 
 
-def _ensure_odd(value: int) -> int:
-    return value if value % 2 == 1 else value + 1
-
-
 def segment_foreground(
     image: np.ndarray,
     preprocess_options: Optional[PreprocessOptions] = None,
@@ -81,37 +83,20 @@ def segment_foreground(
     binary_otsu = None
 
     if manual_thresh is not None:
-        _, primary_binary = cv2.threshold(
-            filtered,
-            manual_thresh,
-            255,
-            cv2.THRESH_BINARY_INV,
-        )
+        primary_binary = apply_manual_threshold(filtered, manual_thresh, invert=True)
     else:
         method = seg_opts.primary_method.lower()
         if method.startswith("adaptive") or seg_opts.combine_with_otsu:
-            block = _ensure_odd(max(seg_opts.adaptive_block_size, 3))
-            c_value = seg_opts.adaptive_c
-            adaptive_type = (
-                cv2.ADAPTIVE_THRESH_MEAN_C
-                if method == "adaptive_mean"
-                else cv2.ADAPTIVE_THRESH_GAUSSIAN_C
-            )
-            binary_adaptive = cv2.adaptiveThreshold(
+            adaptive_method = "mean" if method == "adaptive_mean" else "gaussian"
+            binary_adaptive = apply_adaptive_threshold(
                 filtered,
-                255,
-                adaptive_type,
-                cv2.THRESH_BINARY_INV,
-                block,
-                c_value,
+                method=adaptive_method,
+                block_size=seg_opts.adaptive_block_size,
+                c=seg_opts.adaptive_c,
+                invert=True,
             )
         if method == "otsu" or seg_opts.combine_with_otsu or manual_thresh is None:
-            _, binary_otsu = cv2.threshold(
-                filtered,
-                0,
-                255,
-                cv2.THRESH_BINARY_INV + cv2.THRESH_OTSU,
-            )
+            _, binary_otsu = apply_otsu_threshold(filtered, invert=True)
 
         if method == "otsu":
             primary_binary = binary_otsu
@@ -122,32 +107,17 @@ def segment_foreground(
 
     combined = primary_binary
     if seg_opts.combine_with_otsu and binary_otsu is not None:
-        if seg_opts.combine_strategy == "or":
-            combined = cv2.bitwise_or(primary_binary, binary_otsu)
-        else:
-            combined = cv2.bitwise_and(primary_binary, binary_otsu)
+        combined = combine_thresholds(primary_binary, binary_otsu, seg_opts.combine_strategy)
 
-    kernel_size = max(seg_opts.morph_kernel, 1)
-    kernel_size = _ensure_odd(kernel_size)
-    kernel = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (kernel_size, kernel_size))
+    kernel = create_morphology_kernel(seg_opts.morph_kernel)
 
     opened = combined
     if seg_opts.apply_open and seg_opts.open_iterations > 0:
-        opened = cv2.morphologyEx(
-            combined,
-            cv2.MORPH_OPEN,
-            kernel,
-            iterations=seg_opts.open_iterations,
-        )
+        opened = apply_opening(combined, kernel, iterations=seg_opts.open_iterations)
 
     closed = opened
     if seg_opts.apply_close and seg_opts.close_iterations > 0:
-        closed = cv2.morphologyEx(
-            opened,
-            cv2.MORPH_CLOSE,
-            kernel,
-            iterations=seg_opts.close_iterations,
-        )
+        closed = apply_closing(opened, kernel, iterations=seg_opts.close_iterations)
 
     return SegmentationResult(
         preprocessing=preprocessing,

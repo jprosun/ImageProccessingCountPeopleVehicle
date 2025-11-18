@@ -9,8 +9,8 @@ from typing import List, Optional, Sequence, Tuple
 import cv2
 import numpy as np
 
-from .contours import ContourFilterOptions, find_people
-from .detector import detect_people
+from .algorithms.contours import ContourFilterOptions, find_people
+from .algorithms.detection import detect_people
 from .preprocessing import PreprocessOptions
 from .segmentation import SegmentationOptions, segment_foreground
 from .visualization import draw_results

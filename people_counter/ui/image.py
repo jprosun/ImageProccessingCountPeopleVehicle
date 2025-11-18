@@ -13,7 +13,7 @@ from people_counter.pipeline import (
     count_people_from_array,
 )
 from people_counter.preprocessing import PreprocessOptions
-from people_counter.contours import ContourFilterOptions
+from people_counter.algorithms.contours import ContourFilterOptions
 from people_counter.segmentation import SegmentationOptions
 
 

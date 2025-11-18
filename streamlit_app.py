@@ -8,7 +8,7 @@ from statistics import mean
 import cv2
 import streamlit as st
 
-from people_counter.contours import ContourFilterOptions
+from people_counter.algorithms.contours import ContourFilterOptions
 from people_counter.pipeline import (
     CountResult,
     count_people_combined,
